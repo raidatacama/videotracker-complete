@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoTracker - Control de Carrera</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome para iconos elegantes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- WebSocket nativo en lugar de Socket.IO -->
+    <link rel="stylesheet" href="/css/dashboard.css?v=20241201" />
+</head>
+<body>
+    <div class="container">
+        <!-- Header con botón de emergencia -->
+        <div class="header">
+            <div class="header-left">
+                <div class="header-logo-container">
+                    <img src="/logo_1.png" alt="DT RACE Logo" class="header-logo">
+                </div>
+                <div class="status">
+                    <div class="status-indicator" id="connectionStatus"></div>
+                    <span id="connectionText">C</span>
+                </div>
+            </div>
+
+            <div class="competitor-indicators" id="competitorIndicators">
+                <!-- Los indicadores LED se generarán dinámicamente -->
+            </div>
+                        <div class="header-right">
+                <div class="emergency-controls">
+                    <button class="btn-emergency" id="emergencyBtn" onclick="showEmergencyModal()">
+                        EMERGENCIA
+                    </button>
+                    <div class="route-memory-controls">
+                        <button class="btn-route-master" onclick="loadRouteMaster()" title="Cargar Ruta Maestra">
+                            RM
+                        </button>
+                        <button class="btn-clear-memory" onclick="clearMemory()" title="Limpiar memoria">
+                            M
+                        </button>
+                    </div>
+                                            <div class="waypoint-controls">
+                            <div class="waypoint-left">
+                                <button class="btn-waypoint" onclick="setStartWaypoint()" title="Cargar Archivo GPX de Partida">
+                                    PARTIDA
+                                </button>
+                                <button class="btn-waypoint" onclick="setFinishWaypoint()" title="Cargar Archivo GPX de Meta">
+                                    META
+                                </button>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel de monitores de video -->
+        <div class="video-panel">
+            <div class="video-grid">
+                <div class="video-monitor" id="monitor1">
+                    <canvas class="video-canvas" id="videoCanvas1">
+                        <div class="no-video">Sin señal</div>
+                    </canvas>
+                    <div class="overlay-info">
+                        <div class="competitor-info" id="competitorInfo1">
+                            <div class="competitor-number">Sin</div>
+                            <div class="competitor-name">asignar</div>
+                            <div class="competitor-category">N/A</div>
+                        </div>
+                        <div class="speed-info" id="speedInfo1">0 km/h</div>
+                    </div>
+                    <div class="monitor-title">M1</div>
+                    <div class="monitor-controls">
+                        <button class="btn-monitor-select" onclick="toggleMonitorAction(1)" title="Apagar Cámara / Seleccionar Monitor" id="monitor-btn-1">
+                            <i class="fas fa-hand-pointer"></i>
+                        </button>
+                    </div>
+                    <button class="btn-fullscreen" onclick="toggleFullscreen(1)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                
+                <div class="video-monitor" id="monitor2">
+                    <canvas class="video-canvas" id="videoCanvas2">
+                        <div class="no-video">Sin señal</div>
+                    </canvas>
+                    <div class="overlay-info">
+                        <div class="competitor-info" id="competitorInfo2">
+                            <div class="competitor-number">Sin</div>
+                            <div class="competitor-name">asignar</div>
+                            <div class="competitor-category">N/A</div>
+                        </div>
+                        <div class="speed-info" id="speedInfo2">0 km/h</div>
+                    </div>
+                    <div class="monitor-title">M2</div>
+                    <div class="monitor-controls">
+                        <button class="btn-monitor-select" onclick="toggleMonitorAction(2)" title="Apagar Cámara / Seleccionar Monitor" id="monitor-btn-2">
+                            <i class="fas fa-hand-pointer"></i>
+                        </button>
+                    </div>
+                    <button class="btn-fullscreen" onclick="toggleFullscreen(2)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                
+                <div class="video-monitor" id="monitor3">
+                    <canvas class="video-canvas" id="videoCanvas3">
+                        <div class="no-video">Sin señal</div>
+                    </canvas>
+                    <div class="overlay-info">
+                        <div class="competitor-info" id="competitorInfo3">
+                            <div class="competitor-number">Sin</div>
+                            <div class="competitor-name">asignar</div>
+                            <div class="competitor-category">N/A</div>
+                        </div>
+                        <div class="speed-info" id="speedInfo3">0 km/h</div>
+                    </div>
+                    <div class="monitor-title">M3</div>
+                    <div class="monitor-controls">
+                        <button class="btn-monitor-select" onclick="toggleMonitorAction(3)" title="Apagar Cámara / Seleccionar Monitor" id="monitor-btn-3">
+                            <i class="fas fa-hand-pointer"></i>
+                        </button>
+                    </div>
+                    <button class="btn-fullscreen" onclick="toggleFullscreen(3)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                
+                <div class="video-monitor" id="monitor4">
+                    <canvas class="video-canvas" id="videoCanvas4">
+                        <div class="no-video">Sin señal</div>
+                    </canvas>
+                    <div class="overlay-info">
+                        <div class="competitor-info" id="competitorInfo4">
+                            <div class="competitor-number">Sin</div>
+                            <div class="competitor-name">asignar</div>
+                            <div class="competitor-category">N/A</div>
+                        </div>
+                        <div class="speed-info" id="speedInfo4">0 km/h</div>
+                    </div>
+                    <div class="monitor-title">M4</div>
+                    <div class="monitor-controls">
+                        <button class="btn-monitor-select" onclick="toggleMonitorAction(4)" title="Apagar Cámara / Seleccionar Monitor" id="monitor-btn-4">
+                            <i class="fas fa-hand-pointer"></i>
+                        </button>
+                    </div>
+                    <button class="btn-fullscreen" onclick="toggleFullscreen(4)">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel principal -->
+        <div class="main-panel">
+            <!-- Sidebar con lista de competidores -->
+            <div class="sidebar">
+                <div class="competitors-header">
+                    <h2>Competidores</h2>
+                    <div class="search-container">
+                        <input type="text" id="competitorSearch" placeholder="Número..." class="search-input" maxlength="3">
+                    </div>
+                </div>
+                <div class="competitors-list" id="competitorsList">
+                </div>
+            </div>
+            
+            <!-- Mapa satelital -->
+            <div class="map-container">
+                <div id="map">
+                    <div class="map-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="activeCameras">0</div>
+                            <div class="stat-label">CAM ACTIVAS</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="connectedCompetitors">0</div>
+                            <div class="stat-label">Conectados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="connectedDashboards">0</div>
+                            <div class="stat-label">Dashboards</div>
+                        </div>
+                    </div>
+                    <button class="btn-map-overlay" onclick="toggleMapType()" title="Cambiar tipo de mapa">
+                        <i class="fas fa-satellite"></i>
+                    </button>
+                    <button class="btn-center-overlay" onclick="centerMapOnDevices()" title="Centrar en ruta maestra">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
+                    <button class="btn-map-fullscreen" onclick="toggleMapFullscreen()" title="Pantalla completa del mapa">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <button class="btn-route-toggle" onclick="toggleRouteMaster()" title="Mostrar/Ocultar Ruta Maestra">
+                        <i class="fas fa-route"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Panel de información -->
+            <div class="info-panel">
+                <div class="title-row">
+                    <h2>⏱️ RESUMEN DE TIEMPOS</h2>
+                    
+                    <!-- Selector de etapa -->
+                    <div class="stage-selector">
+                        <select id="stageFilter" onchange="filterTimesByStage()">
+                            <option value="1">Etapa 1</option>
+                            <option value="2">Etapa 2</option>
+                            <option value="3">Etapa 3</option>
+                            <option value="4">Etapa 4</option>
+                            <option value="5">Etapa 5</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Contenedor de tiempos por categoría -->
+                <div class="times-container">
+                    <!-- Columna STOCK -->
+                    <div class="times-column">
+                        <h3>STOCK</h3>
+                        <div class="times-list" id="stockTimes">
+                            <!-- Los tiempos se agregarán dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <!-- Columna PRO -->
+                    <div class="times-column">
+                        <h3>PRO</h3>
+                        <div class="times-list" id="proTimes">
+                            <!-- Los tiempos se agregarán dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <!-- Columna CROSS COUNTRY -->
+                    <div class="times-column">
+                        <h3>CROSS COUNTRY</h3>
+                        <div class="times-list" id="crossCountryTimes">
+                            <!-- Los tiempos se agregarán dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="action-buttons">
+                        <button onclick="openRaceResultsWindow()" class="btn-sync" title="Ver resultados con penalizaciones">
+                            RESULTADOS
+                        </button>
+                    </div>
+                    <div class="action-buttons-right">
+                        <button onclick="requestClearTimes()" class="btn-clear" title="Limpiar todos los tiempos">
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Emergencia -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content">
+            <h2>🚨 SISTEMA DE EMERGENCIA</h2>
+            <div class="emergency-options">
+                <button class="btn-emergency-yellow" onclick="sendEmergencyAlert('yellow')">
+                    🟡 ALERTA AMARILLA (Precaución)
+                </button>
+                <button class="btn-emergency-red" onclick="sendEmergencyAlert('red')">
+                    🔴 ALERTA ROJA (Suspender Carrera)
+                </button>
+            </div>
+            <div class="emergency-input">
+                <label>Clave de Seguridad:</label>
+                <input type="password" id="emergencyPassword" placeholder="Ingrese clave">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeEmergencyModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estilos para alertas de movimiento -->
+    <style>
+        /* Animación de parpadeo para dispositivos detenidos */
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        /* Clases para marcadores */
+        .marker-moving {
+            border-color: #00ff00 !important;
+            background-color: #00ff00 !important;
+        }
+        
+        .marker-stopped {
+            border-color: #ff0000 !important;
+            background-color: #ff0000 !important;
+        }
+        
+        .marker-blinking {
+            animation: blink 1s infinite !important;
+        }
+        
+        /* Alertas de movimiento */
+        .movement-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff6600, #ff4400);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3);
+            z-index: 10000;
+            font-weight: bold;
+            border: 2px solid #ff8844;
+            animation: slideIn 0.5s ease-out;
+            max-width: 250px;
+            font-size: 14px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .alert-icon {
+            font-size: 16px;
+        }
+        
+        .alert-text {
+            flex: 1;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        
+        .alert-time {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+        
+        /* Estilos para tooltips detallados */
+        .detailed-tooltip {
+            background: rgba(0, 0, 0, 0.9) !important;
+            border: 2px solid #4299e1 !important;
+            border-radius: 8px !important;
+            color: white !important;
+            font-size: 12px !important;
+            padding: 0 !important;
+            max-width: 300px !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        .tooltip-content {
+            padding: 12px;
+        }
+        
+        .tooltip-header {
+            border-bottom: 1px solid #4299e1;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 24px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        
+        .tooltip-body {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .tooltip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1px 0;
+        }
+        
+        .tooltip-label {
+            font-weight: bold;
+            color: #a0aec0;
+            min-width: 120px;
+        }
+        
+        .tooltip-value {
+            color: white;
+            text-align: right;
+            flex: 1;
+        }
+        
+        /* Estilos para popups detallados */
+        .detailed-popup {
+            background: white !important;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
+            padding: 0 !important;
+            max-width: 400px !important;
+        }
+        
+        .popup-content {
+            padding: 0;
+        }
+        
+        .popup-header {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .popup-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .popup-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .popup-status.connected {
+            background: rgba(34, 197, 94, 0.2);
+            color: #16a34a;
+        }
+        
+        .popup-status.disconnected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+        }
+        
+        .popup-body {
+            padding: 20px;
+        }
+        
+        .popup-section {
+            margin-bottom: 20px;
+        }
+        
+        .popup-section h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #4299e1;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+        }
+        
+        .popup-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 13px;
+        }
+        
+        .popup-label {
+            font-weight: 600;
+            color: #4a5568;
+            min-width: 120px;
+        }
+        
+        .popup-value {
+            color: #2d3748;
+            text-align: right;
+            flex: 1;
+        }
+        
+        .popup-actions {
+            padding: 15px 20px;
+            background: #f7fafc;
+            border-radius: 0 0 12px 12px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-select, .btn-center {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+        }
+        
+        /* Estilos para popup de selección de monitores */
+        .monitor-selection-popup {
+            background: rgba(0, 0, 0, 0.95) !important;
+            border: 2px solid #4299e1 !important;
+            border-radius: 8px !important;
+            color: white !important;
+            font-size: 12px !important;
+            padding: 0 !important;
+            min-width: 200px !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        .monitor-selection-popup .popup-header {
+            background: #4299e1 !important;
+            color: white !important;
+            padding: 8px 12px !important;
+            border-radius: 6px 6px 0 0 !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            font-weight: bold !important;
+        }
+        
+        .popup-close {
+            background: none !important;
+            border: none !important;
+            color: white !important;
+            font-size: 18px !important;
+            cursor: pointer !important;
+            padding: 0 !important;
+            width: 20px !important;
+            height: 20px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        
+        .popup-close:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            border-radius: 3px !important;
+        }
+        
+        .monitor-selection-popup .popup-content {
+            padding: 12px !important;
+        }
+        
+        .monitor-buttons {
+            display: flex !important;
+            gap: 8px !important;
+            justify-content: center !important;
+        }
+        
+        .monitor-btn {
+            background: #4299e1 !important;
+            border: 2px solid #4299e1 !important;
+            color: white !important;
+            padding: 8px 12px !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            min-width: 40px !important;
+            transition: all 0.2s ease !important;
+        }
+        
+        .monitor-btn:hover {
+            background: #3182ce !important;
+            border-color: #3182ce !important;
+            transform: scale(1.05) !important;
+        }
+        
+        .monitor-btn:active {
+            transform: scale(0.95) !important;
+        }
+        
+        /* Estilos para mensajes popup */
+        .message-popup {
+            animation: slideIn 0.3s ease-out !important;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .btn-select, .btn-center {
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-select {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .btn-select:hover {
+            background: #3182ce;
+        }
+        
+        .btn-center {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-center:hover {
+            background: #38a169;
+        }
+        
+
+        
+        /* Botón de toggle de ruta maestra */
+        .btn-route-toggle {
+            position: absolute;
+            top: 15px;
+            right: 65px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            min-width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-route-toggle i {
+            font-size: 16px;
+        }
+        
+        .btn-route-toggle:hover {
+            background: rgba(0, 0, 0, 0.9);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .btn-route-toggle.hidden {
+            background: rgba(220, 38, 38, 0.8);
+            border-color: rgba(220, 38, 38, 0.5);
+        }
+        
+        .btn-route-toggle.hidden:hover {
+            background: rgba(220, 38, 38, 0.9);
+        }
+        
+        /* Estilos para waypoints de la ruta maestra */
+        .waypoint-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+        
+        .waypoint-marker div {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 2px solid #333 !important;
+            background: white !important;
+            color: black !important;
+        }
+        
+        /* Overlay de emergencia compacto */
+        .emergency-overlay {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: auto;
+            height: auto;
+            z-index: 10000;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            animation: emergencyBlinkYellow 1s infinite;
+        }
+        
+        .emergency-overlay.emergency-red {
+            animation: emergencyBlinkRed 0.5s infinite;
+        }
+        
+        .emergency-content {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid;
+            max-width: 250px;
+            min-width: 200px;
+        }
+        
+        .emergency-overlay.emergency-yellow .emergency-content {
+            border-color: #f6ad55;
+            color: #f6ad55;
+        }
+        
+        .emergency-overlay.emergency-red .emergency-content {
+            border-color: #e53e3e;
+            color: #e53e3e;
+        }
+        
+        .emergency-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .emergency-message {
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        @keyframes emergencyBlinkYellow {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+        
+        @keyframes emergencyBlinkRed {
+            0%, 25% { opacity: 1; }
+            26%, 50% { opacity: 0.3; }
+            51%, 75% { opacity: 1; }
+            76%, 100% { opacity: 0.3; }
+        }
+    </style>
+
+    <!-- Modal de Resultados de Carrera -->
+    <div id="raceResultsModal" class="race-results-modal">
+        <div class="race-results-container">
+            <div class="race-results-header">
+                <img src="/logo_1.png" alt="Logo" ondblclick="openMasterKeyModal()" style="cursor: pointer;" title="Doble click para gestión de claves">
+                <div class="race-results-config">
+                    <div class="config-item">
+                        <label>Filtro:</label>
+                        <select id="resultsFilter" onchange="applyResultsFilter()">
+                            <option value="all">Todos los competidores</option>
+                            <option value="stock">Solo STOCK</option>
+                            <option value="pro">Solo PRO</option>
+                            <option value="crossCountry">Solo CROSS COUNTRY</option>
+                            <option value="top10">Top 10 General</option>
+                            <option value="top10_stage1">Top 10 Etapa 1</option>
+                            <option value="top10_stage2">Top 10 Etapa 2</option>
+                            <option value="top10_stage3">Top 10 Etapa 3</option>
+                            <option value="top10_stage4">Top 10 Etapa 4</option>
+                            <option value="top10_stage5">Top 10 Etapa 5</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>Etapas totales:</label>
+                        <select id="totalStagesConfig" onchange="requestConfigChange('totalStages')">
+                            <option value="1">1 Etapa</option>
+                            <option value="2">2 Etapas</option>
+                            <option value="3">3 Etapas</option>
+                            <option value="4">4 Etapas</option>
+                            <option value="5" selected>5 Etapas</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>Etapas a considerar:</label>
+                        <select id="stagesToConsiderConfig" onchange="requestConfigChange('stagesToConsider')">
+                            <option value="1">1 Etapa</option>
+                            <option value="2" selected>2 Etapas</option>
+                            <option value="3">3 Etapas</option>
+                            <option value="4">4 Etapas</option>
+                            <option value="5">5 Etapas</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="race-results-penalties-btn" id="penaltiesEditBtn" onclick="togglePenaltiesEdit()" title="Editar penalizaciones">
+                    ⚖️ PENALIZACIONES
+                </button>
+                <button class="race-results-close" onclick="closeRaceResultsWindow()">×</button>
+            </div>
+            <div class="race-results-content">
+                <table class="race-results-table">
+                    <thead id="raceResultsTableHead">
+                        <tr>
+                            <th>Número</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <!-- Las columnas de etapas se generarán dinámicamente -->
+                        </tr>
+                    </thead>
+                    <tbody id="raceResultsTableBody">
+                        <!-- Los datos se generarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="race-results-footer">
+                <div class="export-buttons">
+                    <button class="export-btn-small" onclick="downloadRaceResultsCSV()">
+                        📥 CSV
+                    </button>
+                    <button class="export-btn-small" onclick="downloadRaceResultsPDF()">
+                        📄 PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de autenticación para configuración -->
+    <div id="configAuthModal" class="config-auth-modal">
+        <div class="config-auth-content">
+            <div class="config-auth-header">
+                <h3>🔐 AUTENTICACIÓN REQUERIDA</h3>
+                <button class="config-auth-close" onclick="closeConfigAuthModal()">×</button>
+            </div>
+            <div class="config-auth-body">
+                <p>Para cambiar la configuración de etapas, ingrese la clave de seguridad:</p>
+                <div class="auth-input-container">
+                    <input type="password" id="configPassword" placeholder="Ingrese clave (0707)" maxlength="4" onkeypress="handleConfigPasswordKeypress(event)">
+                    <button onclick="verifyConfigPassword()" class="auth-verify-btn">✅ VERIFICAR</button>
+                </div>
+                <div id="configAuthMessage" class="auth-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de gestión de claves maestras -->
+    <div id="masterKeyModal" class="master-key-modal">
+        <div class="master-key-content">
+            <div class="master-key-header">
+                <h3>🔑 GESTIÓN DE CLAVES DEL SISTEMA</h3>
+                <button class="master-key-close" onclick="closeMasterKeyModal()">×</button>
+            </div>
+            <div class="master-key-body">
+                <div class="master-auth-section">
+                    <p><strong>🔐 CLAVE MAESTRA REQUERIDA</strong></p>
+                    <p>Para acceder a la gestión de claves, ingrese la clave maestra:</p>
+                    <div class="auth-input-container">
+                        <input type="password" id="masterPassword" placeholder="Clave maestra" maxlength="10" onkeypress="handleMasterPasswordKeypress(event)">
+                        <button onclick="verifyMasterPassword()" class="auth-verify-btn">🔑 VERIFICAR</button>
+                    </div>
+                    <div id="masterAuthMessage" class="auth-message"></div>
+                </div>
+                
+                <div class="key-management-section" id="keyManagementSection" style="display: none;">
+                    <h4>📝 CAMBIAR CLAVES DEL SISTEMA</h4>
+                    <div class="key-inputs">
+                        <div class="key-input-group">
+                            <label>🔧 Configuración:</label>
+                            <input type="password" id="newConfigKey" placeholder="Nueva clave (4 dígitos)" maxlength="4" value="0707">
+                        </div>
+                        <div class="key-input-group">
+                            <label>🧹 Limpiar Tiempos:</label>
+                            <input type="password" id="newClearKey" placeholder="Nueva clave (4 dígitos)" maxlength="4" value="0707">
+                        </div>
+                        <div class="key-input-group">
+                            <label>🚨 Emergencia:</label>
+                            <input type="password" id="newEmergencyKey" placeholder="Nueva clave (4 dígitos)" maxlength="4" value="0707">
+                        </div>
+                        <div class="key-input-group">
+                            <label>🔑 Clave Maestra:</label>
+                            <input type="password" id="newMasterKey" placeholder="Nueva clave maestra" maxlength="10" value="ce1fri">
+                        </div>
+                    </div>
+                    <div class="key-actions">
+                        <button onclick="saveAllKeys()" class="save-keys-btn">💾 GUARDAR TODAS LAS CLAVES</button>
+                        <button onclick="resetToDefaults()" class="reset-keys-btn">🔄 RESTAURAR CLAVES POR DEFECTO</button>
+                    </div>
+                    <div id="keySaveMessage" class="key-message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/Decoder.js"></script>
+    <script src="/js/YUVCanvas.js"></script>
+    <script src="/js/broadway.js"></script>
+    <script src="/js/h264-decoder.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html> 

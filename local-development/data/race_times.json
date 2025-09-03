@@ -1,0 +1,66 @@
+{
+  "stock": [],
+  "pro": [],
+  "crossCountry": [
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 1,
+      "time": 29028,
+      "formattedTime": "00:00:29.02",
+      "timestamp": 1756780157928
+    },
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 4,
+      "time": 29981,
+      "formattedTime": "00:00:29.98",
+      "timestamp": 1756780072885
+    },
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 3,
+      "time": 30013,
+      "formattedTime": "00:00:30.01",
+      "timestamp": 1756780227912
+    },
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 2,
+      "time": 31013,
+      "formattedTime": "00:00:31.01",
+      "timestamp": 1756779997153
+    },
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 3,
+      "time": 37994,
+      "formattedTime": "00:00:37.99",
+      "timestamp": 1756769985175
+    },
+    {
+      "deviceId": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+      "number": "208",
+      "name": "CLAUDIO FUENTES",
+      "category": "CROSS COUNTRY",
+      "stage": 1,
+      "time": 67986,
+      "formattedTime": "00:01:07.98",
+      "timestamp": 1756767814459
+    }
+  ]
+}

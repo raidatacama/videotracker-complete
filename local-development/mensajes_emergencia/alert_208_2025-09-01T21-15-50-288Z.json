@@ -1,0 +1,13 @@
+{
+  "competitorNumber": "208",
+  "pilotName": "prueba",
+  "category": "PRO",
+  "latitude": -27.397135000000002,
+  "longitude": -70.29795833333333,
+  "timestamp": "2025-09-01T21:15:50.288Z",
+  "source": "57fc26d4-1657-416e-9874-4fc5a90e238b",
+  "messageType": "abandono",
+  "message": "ABANDONO Y SALGO SOLO - Competidor 208",
+  "savedAt": "2025-09-01T21:15:50.288Z",
+  "filename": "alert_208_2025-09-01T21-15-50-288Z.json"
+}

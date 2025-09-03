@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="VideoTracker Waypoint Marker" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>PARTIDA - DTRACE SR 2025</name>
+    <desc>Waypoint de partida marcado con VideoTracker - DTRACE SR 2025</desc>
+    <time>2025-09-01T19:35:10Z</time>
+  </metadata>
+  <wpt lat="-27.39729180" lon="-70.29787170">
+    <name>PARTIDA</name>
+    <desc>Waypoint de partida - DTRACE SR 2025</desc>
+    <time>2025-09-01T19:35:10Z</time>
+  </wpt>
+</gpx>
